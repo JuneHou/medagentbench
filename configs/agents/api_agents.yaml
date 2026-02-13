@@ -76,3 +76,41 @@ claude3.5:
     import: "./claude-chat.yaml"
     parameters:
         name: "claude3.5"
+
+
+# vLLM-based models (local deployment via OpenAI-compatible API)
+qwen2.5-7b-instruct-vllm:
+    import: "./vllm-chat.yaml"
+    parameters:
+        name: "qwen2.5-7b-instruct-vllm"
+        body:
+            model: "Qwen/Qwen2.5-7B-Instruct"
+# vLLM-based models (local deployment via OpenAI-compatible API)
+qwen2.5-14b-instruct-vllm:
+    import: "./vllm-chat.yaml"
+    parameters:
+        name: "qwen2.5-14b-instruct-vllm"
+        body:
+            model: "Qwen/Qwen2.5-14B-Instruct"
+
+# vLLM-based models (local deployment via OpenAI-compatible API)
+qwen3-8B-vllm:
+    import: "./vllm-chat.yaml"
+    parameters:
+        name: "qwen3-8B-vllm"
+        body:
+            model: "Qwen/Qwen3-8B"
+
+# EffGen-based models (local deployment via effgen framework, in-process; may need trust_remote_code)
+qwen2.5-7b-instruct-effgen:
+    import: "./effgen-agent.yaml"
+    parameters:
+        name: "qwen2.5-7b-instruct-effgen"
+        model_name: "Qwen/Qwen2.5-7B-Instruct"
+
+# EffGen-based models (local deployment via effgen framework, in-process; may need trust_remote_code)
+qwen2.5-14b-instruct-effgen:
+    import: "./effgen-agent.yaml"
+    parameters:
+        name: "qwen2.5-14b-instruct-effgen"
+        model_name: "Qwen/Qwen2.5-14B-Instruct"

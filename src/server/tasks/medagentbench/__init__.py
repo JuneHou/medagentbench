@@ -2,7 +2,8 @@
 from typing import Callable, Dict, List, Any
 from src.server.task import Task, Session
 from src.typings import TaskOutput, SampleStatus, AgentOutputStatus
-from .utils import *
+from .utils import *  # noqa: F401, F403
+from .utils import _normalize_fhir_sort_for_hapi
 from .eval import eval
 import time
 import json
@@ -74,7 +75,13 @@ class MedAgentBench(Task):
                 r = res.content.strip().replace('```tool_code', '').replace('```', '').strip() #Remove separator for Gemini2.0Flash
 
                 if r.startswith('GET'):
-                    url = r[3:].strip() + '&_format=json'
+                    # (e.g. a GET and then a POST). The code was taking everything after GET as the URL, so the URL included the next line(s) (newlines + “POST …” and sometimes the JSON).
+                    # Use only the first line as the URL; the agent may output multiple actions (e.g. GET then POST) in one turn
+                    # raw_url = r[3:].strip().split('\n')[0].strip()
+                    raw_url = r[3:].strip()
+                    url = raw_url if '_format=' in raw_url else raw_url + '&_format=json'
+                    # HAPI FHIR uses search parameter names for _sort; Observation uses "date" not "effectiveDateTime"
+                    url = _normalize_fhir_sort_for_hapi(url)
                     #print(f'GET {url}')
                     get_res = send_get_request(url)
                     if "data" in get_res:

@@ -2,6 +2,7 @@ import argparse
 import asyncio
 import time
 from asyncio.exceptions import TimeoutError
+from contextlib import asynccontextmanager
 
 import aiohttp
 import uvicorn
@@ -205,8 +206,7 @@ class TaskController:
         self.router.post("/clean_session")(self.clean_session)
         self.router.post("/sync_all")(self.sync_all)
 
-        self.router.on_event("startup")(self._initialize)
-        self.router.on_event("startup")(lambda: asyncio.create_task(self._session_gc()))
+        # Startup is handled via FastAPI lifespan in __main__
 
     def _initialize(self):
         self.sessions.init_lock()
@@ -714,8 +714,15 @@ if __name__ == "__main__":
 
     cmd_args = parser.parse_args()
 
-    app = FastAPI()
     router_ = APIRouter()
     controller = TaskController(router_)
+
+    @asynccontextmanager
+    async def lifespan(app):
+        controller._initialize()
+        asyncio.create_task(controller._session_gc())
+        yield
+
+    app = FastAPI(lifespan=lifespan)
     app.include_router(router_, prefix="/api")
     uvicorn.run(app, host="0.0.0.0", port=cmd_args.port)

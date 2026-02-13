@@ -3,6 +3,7 @@ import: definition.yaml
 concurrency:
   task:
     medagentbench-std: 20
+    medagentbench-std-v2: 20
   agent:
     gpt-4o-mini: 10
     gpt-4o: 10
@@ -14,10 +15,20 @@ concurrency:
     gemma2: 5
     mistral: 5
     claude3.5: 1
+    qwen2.5-7b-instruct-vllm: 5
+    qwen2.5-14b-instruct-vllm: 5
+    qwen2.5-7b-instruct-effgen: 5
+    qwen2.5-14b-instruct-effgen: 5
+    qwen2.5-7b-instruct-effgen-host: 5
+    qwen3-8B-vllm: 5
 
 assignments: # List[Assignment] | Assignment
   - agent: # "task": List[str] | str ,  "agent": List[str] | str
-      - gpt-4o-mini
+#    - qwen2.5-14b-instruct-vllm
+      - qwen2.5-14b-instruct-effgen
+#      - qwen3-8B-vllm
+#      - qwen2.5-7b-instruct-effgen
+#      - gpt-4o-mini
 #      - gemini-2.0
 #      - llama-3.3
 #      - gpt-4o
@@ -28,6 +39,8 @@ assignments: # List[Assignment] | Assignment
 #      - claude3.5
 #      - o1-mini
     task:
+#      - medagentbench-std
       - medagentbench-std
 
+# output: "outputs/MedAgentBenchv1"
 output: "outputs/MedAgentBenchv1"

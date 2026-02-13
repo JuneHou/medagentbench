@@ -11,7 +11,23 @@ This repository contains implementation of [MedAgentBench](https://ai.nejm.org/d
 
 
 
-## Quick Start
+## Model Options
+
+MedAgentBench now supports multiple model deployment options:
+
+| Option | Cost | Setup | GPU | Best For |
+|--------|------|-------|-----|----------|
+| **GPT-4o-mini** (default) | $$$ | Easiest | No | Quick testing |
+| **vLLM API** | Free | Medium | Yes | Shared server |
+| **EffGen** | Free | Easy | Yes | Research (recommended) |
+
+📖 **See [MODEL_OPTIONS_COMPARISON.md](MODEL_OPTIONS_COMPARISON.md) for detailed comparison**
+
+### Quick Links
+- **vLLM Setup**: [VLLM_SETUP_INSTRUCTIONS.md](VLLM_SETUP_INSTRUCTIONS.md) | [Quick Start](QUICK_START_VLLM.md)
+- **EffGen Setup**: [EFFGEN_SETUP_INSTRUCTIONS.md](EFFGEN_SETUP_INSTRUCTIONS.md) | [Quick Start](QUICK_START_EFFGEN.md)
+
+## Quick Start (GPT-4o-mini)
 
 This section will guide you on how to quickly evaluate gpt-4o-mini as an agent on MedAgentBench.
 

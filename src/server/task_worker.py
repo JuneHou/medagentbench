@@ -2,6 +2,7 @@ import argparse
 import asyncio
 import traceback
 from asyncio.exceptions import TimeoutError, CancelledError
+from contextlib import asynccontextmanager
 from typing import TypeVar
 
 import aiohttp
@@ -41,7 +42,6 @@ class TaskWorker:
     ) -> None:
         self.session_map: Dict[int, RunningSampleData] = dict()
         self.session_lock = None
-        self.app = app
         self.task = task
         self.controller_address = controller_address
         self.self_address = self_address
@@ -59,11 +59,8 @@ class TaskWorker:
         self.router.post("/cancel_all")(self.cancel_all)
         self.router.post("/calculate_overall")(self.calculate_overall)
 
-        self.router.on_event("startup")(self._initialize)
-        self.router.on_event("shutdown")(self.shutdown)
-
-        if register:
-            self.router.on_event("startup")(self.register)
+        # Startup/shutdown are handled via FastAPI lifespan in __main__
+        self._register = register
 
     def _initialize(self):
         self.session_lock = asyncio.Lock()
@@ -253,9 +250,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     conf = ConfigLoader().load_from(args.config)
-    asyncio_task = InstanceFactory.parse_obj(conf[args.name]).create()
+    asyncio_task = InstanceFactory.model_validate(conf[args.name]).create()
 
-    app = FastAPI()
     router_ = APIRouter()
     task_worker = TaskWorker(
         asyncio_task,
@@ -263,5 +259,16 @@ if __name__ == "__main__":
         controller_address=args.controller,
         self_address=args.self,
     )
+
+    @asynccontextmanager
+    async def lifespan(app):
+        task_worker._initialize()
+        if task_worker._register:
+            await task_worker.register()
+        yield
+        await task_worker.shutdown()
+
+    app = FastAPI(lifespan=lifespan)
+    task_worker.app = app
     app.include_router(router_, prefix="/api")
     uvicorn.run(app=app, host="0.0.0.0", port=args.port)

@@ -10,3 +10,12 @@ medagentbench-std:
     name: medagentbench-std
     data_file: "data/medagentbench/test_data_v2.json"
     func_file: "data/medagentbench/funcs_v1.json"
+
+# v2: same benchmark with HAPI _sort fix (Observation _sort=-effectiveDateTime -> _sort=-date).
+# Use for runs with official FHIR Docker; outputs go to medagentbench-std-v2/.
+medagentbench-std-v2:
+  module: src.server.tasks.medagentbench_v2.MedAgentBench
+  parameters:
+    name: medagentbench-std-v2
+    data_file: "data/medagentbench/test_data_v2.json"
+    func_file: "data/medagentbench/funcs_v1.json"

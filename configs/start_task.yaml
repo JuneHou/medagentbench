@@ -3,3 +3,4 @@ definition:
 
 start:
   medagentbench-std: 20
+  medagentbench-std-v2: 20

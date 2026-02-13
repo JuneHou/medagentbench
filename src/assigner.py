@@ -50,7 +50,7 @@ class Assigner:
         self.tqdm_ordered_by_agent = {}
         self.overall_tqdm = None
         self.config = config
-        self.free_worker = config.concurrency.copy(deep=True)
+        self.free_worker = config.concurrency.model_copy(deep=True)
         self.agents: Dict[str, AgentClient] = {}
         self.tasks: Dict[str, TaskClient] = {}
         self.task_indices: Dict[str, List[SampleIndex]] = {}
@@ -151,9 +151,14 @@ class Assigner:
                 )
 
         # Create agents
-
         for agent in self.remaining_tasks:
             self.agents[agent] = self.config.definition.agent[agent].create()
+
+        # Create output dirs for each (agent, task) so the folder exists before any result is written
+        for agent in self.remaining_tasks:
+            for task in self.remaining_tasks[agent]:
+                output_dir = self.get_output_dir(agent, task)
+                os.makedirs(output_dir, exist_ok=True)
 
     def get_output_dir(self, agent: str, task: str) -> str:
         return os.path.join(self.config.output, agent, task)
@@ -359,7 +364,7 @@ class Assigner:
             json.dumps(
                 {
                     "index": index,
-                    **result.dict(),
+                    **result.model_dump(),
                     "time": {"timestamp": timestamp, "str": time_str},
                 }
             )
@@ -418,8 +423,8 @@ if __name__ == "__main__":
 
     loader = ConfigLoader()
     config_ = loader.load_from(args.config)
-    value = AssignmentConfig.parse_obj(config_)
+    value = AssignmentConfig.model_validate(config_)
     value = AssignmentConfig.post_validate(value)
-    v = value.dict()
+    v = value.model_dump()
     with std_out_err_redirect_tqdm() as orig_stdout:
         Assigner(value, args.retry).start(tqdm_out=orig_stdout)

@@ -1,0 +1,28 @@
+# EffGen agent — only settings from effgen basic_agent_vllm.py + configs/config.yaml
+#
+# Engines:
+#   - vllm:       Uses vLLM (faster). No extra deps; works out of the box with CUDA.
+#   - transformers: Uses HuggingFace Transformers. Single-GPU does not require
+#                   accelerate; multi-GPU uses device_map="auto" and needs pip install accelerate.
+#   Use engine: "vllm" if you have vLLM; use "transformers" for compatibility.
+
+module: src.client.agents.EffGenAgent
+parameters:
+  model_name: "Qwen/Qwen2.5-7B-Instruct"
+  engine: "transformers"   # or "vllm"
+  gpu_memory_utilization: 0.9
+  trust_remote_code: true
+
+  # effgen configs/config.yaml agent.enable_sub_agents: false = single agent only (no task decomposition)
+  enable_sub_agents: false
+
+  # Multi-GPU (optional). Use GPU(s) that are free and not others' (e.g. avoid 0).
+  # Single GPU: gpu_devices: [7], tensor_parallel_size: 1
+  gpu_devices: [7]
+  tensor_parallel_size: 1
+
+  # Generation
+  temperature: 0
+  max_tokens: 2048
+  system_prompt: ""
+  tools: []
